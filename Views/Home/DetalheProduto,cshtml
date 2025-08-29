@@ -1,0 +1,142 @@
+@model StockFlowApp.Models.Produto
+@{
+    ViewData["Title"] = Model.Nome;
+    var movimentacoes = ViewBag.Movimentacoes as List<StockFlowApp.Models.Movimentacao>;
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2>@Model.Nome</h2>
+                    <p class="text-muted">@Model.Descricao</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-3">
+                            <label class="text-muted">Código</label>
+                            <p class="fw-bold">@Model.Codigo</p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted">Categoria</label>
+                            <p class="fw-bold">@Model.Categoria</p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted">Fornecedor</label>
+                            <p class="fw-bold">@Model.Fornecedor</p>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="text-muted">Status</label>
+                            <p class="fw-bold">
+                                @if(Model.Status == StatusProduto.Ativo)
+                                {
+                                    <span class="badge bg-success">Ativo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">@Model.Status</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5>Análise de Estoque</h5>
+                    <div class="mb-3">
+                        <label class="text-muted">Estoque Atual</label>
+                        <h3 class="@(Model.EstoqueBaixo ? "text-warning" : "text-success")">
+                            @Model.QuantidadeEstoque @Model.Unidade
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Mínimo</small>
+                            <p class="fw-bold">@Model.EstoqueMinimo</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Máximo</small>
+                            <p class="fw-bold">@Model.EstoqueMaximo</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5>Análise Financeira</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Custo</small>
+                            <p class="fw-bold">@Model.PrecoCusto.ToString("C")</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Venda</small>
+                            <p class="fw-bold">@Model.PrecoVenda.ToString("C")</p>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Margem de Lucro:</strong> @Model.MargemLucro.ToString("F1")%<br>
+                        <strong>Valor Total em Estoque:</strong> @Model.ValorTotalEstoque.ToString("C")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Histórico de Movimentações -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Histórico de Movimentações</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Valor</th>
+                            <th>Responsável</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if(movimentacoes != null && movimentacoes.Any())
+                        {
+                            @foreach(var mov in movimentacoes)
+                            {
+                                <tr>
+                                    <td>@mov.DataMovimentacao.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if(mov.Tipo == TipoMovimentacao.Entrada)
+                                        {
+                                            <span class="badge bg-success">Entrada</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Saída</span>
+                                        }
+                                    </td>
+                                    <td>@mov.Quantidade</td>
+                                    <td>@mov.ValorTotal.ToString("C")</td>
+                                    <td>@mov.Responsavel</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">
+                                    Nenhuma movimentação registrada
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

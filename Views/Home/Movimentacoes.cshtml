@@ -1,0 +1,36 @@
+@model List<StockFlowApp.Models.Movimentacao>
+@{
+    ViewData["Title"] = "Movimentações";
+}
+
+<div class="container-fluid px-4 py-4">
+    <h2>Movimentações de Estoque</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var mov in Model)
+                    {
+                        <tr>
+                            <td>@mov.DataMovimentacao.ToString("dd/MM/yyyy")</td>
+                            <td>@mov.Tipo</td>
+                            <td>@mov.Produto?.Nome</td>
+                            <td>@mov.Quantidade</td>
+                            <td>@mov.ValorTotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

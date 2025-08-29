@@ -1,0 +1,180 @@
+@model List<StockFlowApp.Models.Produto>
+@{
+    ViewData["Title"] = "Produtos";
+    var categorias = ViewBag.Categorias as List<string>;
+    var filtroAtual = ViewBag.FiltroAtual as string;
+    var buscaAtual = ViewBag.BuscaAtual as string;
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">Gestão de Produtos</h2>
+        </div>
+    </div>
+
+    @if(TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Sucesso"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    @if(TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th class="text-center">Estoque</th>
+                            <th class="text-center">Ações Rápidas</th>
+                            <th class="text-end">Preço Venda</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var produto in Model) 
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-dark">@produto.Codigo</span>
+                                </td>
+                                <td>
+                                    <div>
+                                        <div class="fw-semibold">@produto.Nome</div>
+                                        <small class="text-muted">@produto.Descricao</small>
+                                    </div>
+                                </td>
+                                <td>@produto.Categoria</td>
+                                <td class="text-center">
+                                    <h5 class="mb-0 @(produto.EstoqueBaixo ? "text-warning" : produto.QuantidadeEstoque == 0 ? "text-danger" : "text-success")">
+                                        @produto.QuantidadeEstoque
+                                    </h5>
+                                    <small class="text-muted">Min: @produto.EstoqueMinimo</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-success btn-sm" 
+                                                onclick="abrirModalEntrada(@produto.Id, '@produto.Nome')">
+                                            <i class="bi bi-plus-circle"></i> Entrada
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm" 
+                                                onclick="abrirModalSaida(@produto.Id, '@produto.Nome', @produto.QuantidadeEstoque)">
+                                            <i class="bi bi-dash-circle"></i> Saída
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="text-end">@produto.PrecoVenda.ToString("C")</td>
+                                <td>
+                                    @if(produto.QuantidadeEstoque == 0)
+                                    {
+                                        <span class="badge bg-danger">Em Falta</span>
+                                    }
+                                    else if(produto.EstoqueBaixo)
+                                    {
+                                        <span class="badge bg-warning">Estoque Baixo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Normal</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEntrada" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="@Url.Action("AdicionarEstoque")" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar ao Estoque</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="produtoId" id="entradaProdutoId">
+                    <p>Produto: <strong id="entradaProdutoNome"></strong></p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Quantidade</label>
+                        <input type="number" name="quantidade" class="form-control" min="1" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Motivo</label>
+                        <input type="text" name="observacao" class="form-control" placeholder="Ex: Compra mensal" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSaida" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="@Url.Action("RemoverEstoque")" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Remover do Estoque</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="produtoId" id="saidaProdutoId">
+                    <p>Produto: <strong id="saidaProdutoNome"></strong></p>
+                    <p>Estoque atual: <strong id="saidaEstoqueAtual"></strong></p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Quantidade</label>
+                        <input type="number" name="quantidade" id="saidaQuantidade" class="form-control" min="1" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Motivo</label>
+                        <input type="text" name="observacao" class="form-control" placeholder="Ex: Venda" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Remover</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function abrirModalEntrada(id, nome) {
+    document.getElementById('entradaProdutoId').value = id;
+    document.getElementById('entradaProdutoNome').textContent = nome;
+    new bootstrap.Modal(document.getElementById('modalEntrada')).show();
+}
+
+function abrirModalSaida(id, nome, estoqueAtual) {
+    document.getElementById('saidaProdutoId').value = id;
+    document.getElementById('saidaProdutoNome').textContent = nome;
+    document.getElementById('saidaEstoqueAtual').textContent = estoqueAtual;
+    document.getElementById('saidaQuantidade').max = estoqueAtual;
+    new bootstrap.Modal(document.getElementById('modalSaida')).show();
+}
+</script>

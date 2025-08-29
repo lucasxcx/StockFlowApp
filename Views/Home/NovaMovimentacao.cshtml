@@ -1,0 +1,46 @@
+@model StockFlowApp.Models.Movimentacao
+@{
+    ViewData["Title"] = "Nova Movimentação";
+    var produtos = ViewBag.Produtos as List<StockFlowApp.Models.Produto>;
+}
+
+<div class="container-fluid px-4 py-4">
+    <h2>Nova Movimentação</h2>
+    
+    <form method="post">
+        <div class="mb-3">
+            <label>Tipo</label>
+            <select name="Tipo" class="form-control">
+                <option value="0">Entrada</option>
+                <option value="1">Saída</option>
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label>Produto</label>
+            <select name="ProdutoId" class="form-control">
+                @foreach(var p in produtos)
+                {
+                    <option value="@p.Id">@p.Nome</option>
+                }
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label>Quantidade</label>
+            <input type="number" name="Quantidade" class="form-control" />
+        </div>
+        
+        <div class="mb-3">
+            <label>Valor Unitário</label>
+            <input type="number" name="ValorUnitario" class="form-control" step="0.01" />
+        </div>
+        
+        <div class="mb-3">
+            <label>Responsável</label>
+            <input type="text" name="Responsavel" class="form-control" />
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+</div>

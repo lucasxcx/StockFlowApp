@@ -1,0 +1,16 @@
+@model StockFlowApp.Models.RelatorioViewModel
+@{
+    ViewData["Title"] = "Relatórios";
+}
+
+<div class="container-fluid px-4 py-4">
+    <h2>Relatórios</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <p>Total de Entradas: @Model.TotalEntradas.ToString("C")</p>
+            <p>Total de Saídas: @Model.TotalSaidas.ToString("C")</p>
+            <p>Saldo: @Model.SaldoPeriodo.ToString("C")</p>
+        </div>
+    </div>
+</div>

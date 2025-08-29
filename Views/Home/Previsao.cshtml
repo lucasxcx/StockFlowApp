@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Previsão de Ruptura";
+    var previsoes = ViewBag.Previsoes as List<dynamic>;
+}
+
+<div class="container-fluid px-4 py-4">
+    <h2 class="mb-4">Análise Preditiva de Estoque</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <h6>Ruptura em 7 dias</h6>
+                    <h3 class="text-danger">@previsoes.Count(p => p.DiasAteRuptura <= 7)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h6>Ruptura em 15 dias</h6>
+                    <h3 class="text-warning">@previsoes.Count(p => p.DiasAteRuptura <= 15)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h6>Precisam Reposição</h6>
+                    <h3 class="text-info">@previsoes.Count(p => p.PrecisaRepor)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h6>Estoque Adequado</h6>
+                    <h3 class="text-success">@previsoes.Count(p => p.DiasAteRuptura > 30)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Consumo Médio/Dia</th>
+                        <th>Dias até Ruptura</th>
+                        <th>Data Prevista</th>
+                        <th>Tendência</th>
+                        <th>Ação Recomendada</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var prev in previsoes)
+                    {
+                        <tr class="@(prev.DiasAteRuptura <= 7 ? "table-danger" : prev.DiasAteRuptura <= 15 ? "table-warning" : "")">
+                            <td>
+                                <strong>@prev.Produto.Nome</strong><br>
+                                <small>Estoque: @prev.Produto.QuantidadeEstoque</small>
+                            </td>
+                            <td>@prev.ConsumoMedioDiario.ToString("F1")</td>
+                            <td>
+                                @if(prev.DiasAteRuptura == 999)
+                                {
+                                    <span class="text-muted">Sem consumo</span>
+                                }
+                                else
+                                {
+                                    <strong>@prev.DiasAteRuptura dias</strong>
+                                }
+                            </td>
+                            <td>
+                                @if(prev.DiasAteRuptura < 999)
+                                {
+                                    @prev.DataProvavelRuptura.ToString("dd/MM/yyyy")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if(prev.Tendencia > 0)
+                                {
+                                    <span class="text-danger">
+                                        <i class="bi bi-arrow-up"></i> +@prev.Tendencia.ToString("F0")%
+                                    </span>
+                                }
+                                else if(prev.Tendencia < 0)
+                                {
+                                    <span class="text-success">
+                                        <i class="bi bi-arrow-down"></i> @prev.Tendencia.ToString("F0")%
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Estável</span>
+                                }
+                            </td>
+                            <td>
+                                @if(prev.PrecisaRepor)
+                                {
+                                    <span class="badge bg-danger">
+                                        Repor @prev.QuantidadeRepor unidades
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">OK</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

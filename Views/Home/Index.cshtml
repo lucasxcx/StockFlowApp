@@ -1,0 +1,272 @@
+﻿@model StockFlowApp.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid px-4 py-4">
+    <!-- Header com KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px;">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-normal mb-2 opacity-75">Total de Produtos</h6>
+                            <h2 class="mb-0 fw-bold">@Model.TotalProdutos</h2>
+                        </div>
+                        <div style="font-size: 2.5rem; opacity: 0.3;">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card border-0 h-100" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 20px;">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-normal mb-2 opacity-75">Valor em Estoque</h6>
+                            <h2 class="mb-0 fw-bold">@Model.ValorTotalEstoque.ToString("C")</h2>
+                        </div>
+                        <div style="font-size: 2.5rem; opacity: 0.3;">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <a href="@Url.Action("Produtos", new { filtro = "baixo" })" class="text-decoration-none">
+                <div class="card border-0 h-100" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); border-radius: 20px; cursor: pointer;">
+                    <div class="card-body text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-normal mb-2 opacity-75">Estoque Baixo</h6>
+                                <h2 class="mb-0 fw-bold">@Model.ProdutosEstoqueBaixo</h2>
+                                <small class="opacity-75">Clique para ver</small>
+                            </div>
+                            <div style="font-size: 2.5rem; opacity: 0.3;">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <a href="@Url.Action("Produtos", new { filtro = "falta" })" class="text-decoration-none">
+                <div class="card border-0 h-100" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border-radius: 20px; cursor: pointer;">
+                    <div class="card-body text-dark">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-normal mb-2 opacity-75">Fora de Estoque</h6>
+                                <h2 class="mb-0 fw-bold text-danger">@Model.ProdutosForaEstoque</h2>
+                                <small class="opacity-75">Reposição urgente</small>
+                            </div>
+                            <div style="font-size: 2.5rem; opacity: 0.3;">
+                                <i class="bi bi-x-octagon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0" style="background: #f8f9fa; border-radius: 15px;">
+                <div class="card-body">
+                    <h5 class="mb-3">Ações Rápidas</h5>
+                    <div class="d-flex gap-4 flex-wrap">
+                        <a href="@Url.Action("Produtos")" class="btn btn-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px;">
+                            <i class="bi bi-box"></i> Gerenciar Produtos
+                        </a>
+                        <a href="@Url.Action("NovaMovimentacao")" class="btn btn-lg" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border-radius: 10px;">
+                            <i class="bi bi-arrow-left-right"></i> Nova Movimentação
+                        </a>
+                        <a href="@Url.Action("Movimentacoes")" class="btn btn-lg" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border-radius: 10px;">
+                            <i class="bi bi-clock-history"></i> Ver Histórico
+                        </a>
+                        <a href="@Url.Action("Previsao")" class="btn btn-lg" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border-radius: 10px;"></a>
+                            <i class="bi bi-clock-history"></i> Ver Previsão
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumo e Categorias -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0" style="border-radius: 15px;">
+                <div class="card-body">
+                    <h5 class="mb-4">Resumo do Sistema</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background: #f8f9fa; border-radius: 10px;">
+                                <i class="bi bi-graph-up text-success" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2 mb-1">Receita Prevista</h6>
+                                <h4 class="text-success mb-0">@Model.ReceitaPrevista.ToString("C")</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background: #f8f9fa; border-radius: 10px;">
+                                <i class="bi bi-safe text-primary" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2 mb-1">Capital Investido</h6>
+                                <h4 class="text-primary mb-0">@Model.ValorTotalEstoque.ToString("C")</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 text-center" style="background: #f8f9fa; border-radius: 10px;">
+                                <i class="bi bi-activity text-info" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2 mb-1">Movimentações Hoje</h6>
+                                <h4 class="text-info mb-0">@Model.MovimentacoesHoje</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0" style="border-radius: 15px;">
+                <div class="card-body">
+                    <h5 class="mb-3">Categorias</h5>
+                    @foreach(var cat in Model.ProdutosPorCategoria)
+                    {
+                        <div class="d-flex justify-content-between align-items-center p-2 mb-2" style="background: #f8f9fa; border-radius: 10px;">
+                            <span>@cat.Key</span>
+                            <span class="badge rounded-pill" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">@cat.Value</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabelas -->
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card border-0" style="border-radius: 15px;">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-circle text-danger"></i> Produtos Críticos
+                    </h5>
+                    <a href="@Url.Action("Produtos", new { filtro = "baixo" })" class="btn btn-sm btn-outline-danger" style="border-radius: 8px;">
+                        Ver Todos
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <tbody>
+                                @if(Model.ProdutosCriticos.Any())
+                                {
+                                    @foreach(var produto in Model.ProdutosCriticos.Take(5))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">@produto.Nome</div>
+                                                <small class="text-muted">@produto.Codigo</small>
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="fw-bold @(produto.QuantidadeEstoque == 0 ? "text-danger" : "text-warning")">
+                                                    @produto.QuantidadeEstoque/@produto.EstoqueMinimo
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                @if(produto.QuantidadeEstoque == 0)
+                                                {
+                                                    <span class="badge rounded-pill bg-danger">Em Falta</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill bg-warning">Baixo</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">
+                                            Todos os produtos estão com estoque adequado
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0" style="border-radius: 15px;">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-arrow-left-right text-primary"></i> Últimas Movimentações
+                    </h5>
+                    <a href="@Url.Action("Movimentacoes")" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">
+                        Ver Todas
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <tbody>
+                                @if(Model.UltimasMovimentacoes.Any())
+                                {
+                                    @foreach(var mov in Model.UltimasMovimentacoes)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if(mov.Tipo == TipoMovimentacao.Entrada)
+                                                {
+                                                    <span class="badge rounded-pill bg-success-subtle text-success">
+                                                        <i class="bi bi-arrow-down"></i> Entrada
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill bg-danger-subtle text-danger">
+                                                        <i class="bi bi-arrow-up"></i> Saída
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="text-truncate" style="max-width: 150px;">
+                                                    @mov.Produto?.Nome
+                                                </div>
+                                                <small class="text-muted">@mov.Responsavel</small>
+                                            </td>
+                                            <td class="text-end">
+                                                <strong>@mov.Quantidade</strong><br>
+                                                <small class="text-muted">@mov.DataMovimentacao.ToString("dd/MM HH:mm")</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">
+                                            Nenhuma movimentação registrada hoje
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
